@@ -1,0 +1,346 @@
+/* ============================================================================
+   Midden — Design Tokens (única fuente de verdad)
+   Tema oscuro · glass · aurora · acento por modo. Nada hardcodeado por componente.
+   ============================================================================ */
+
+@import url("https://api.fontshare.com/v2/css?f[]=clash-display@600,500&f[]=satoshi@400,500,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  /* ── Base (NO cambia entre modos) ── */
+  --bg: #0A0B0F;
+  --bg-2: #0E1016;
+
+  /* ── Texto (off-white, AA sobre glass/aurora) ── */
+  --text: #EAECF2;
+  --text-dim: rgba(234, 236, 242, 0.64);
+  --text-faint: rgba(234, 236, 242, 0.40);
+
+  /* ── Glass (vidrio oscuro nivel 1) ── */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-2: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-strong: rgba(255, 255, 255, 0.14);
+  --glass-blur: 24px;
+  --glass-top-glow: rgba(255, 255, 255, 0.12);
+
+  /* ── Tipografía ── */
+  --font-display: "Clash Display", "Satoshi", system-ui, sans-serif;
+  --font-body: "Satoshi", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  /* ── Radios ── */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 7px;
+  --radius-pill: 999px;
+
+  /* ── Espaciado ── */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+
+  /* ── Severidad (consistente en toda la app) ── */
+  --sev-critical: #F2555A;  /* rojo */
+  --sev-high: #FF7A52;      /* coral */
+  --sev-medium: #E5A93A;    /* ámbar */
+  --sev-low: #4C8DFF;       /* azul */
+  --sev-info: #8A909E;      /* gris */
+
+  /* ── Acento por defecto = PASIVO (cian/hielo). Lo sobreescribe [data-mode]. ── */
+  --accent: #43D6E6;
+  --accent-2: #5B8CFF;
+  --accent-soft: rgba(67, 214, 230, 0.16);
+  --accent-glow: rgba(67, 214, 230, 0.45);
+
+  /* Aurora (3 manchas) y velocidad de deriva */
+  --aurora-1: rgba(67, 214, 230, 0.30);
+  --aurora-2: rgba(91, 140, 255, 0.26);
+  --aurora-3: rgba(40, 120, 200, 0.20);
+  --aurora-speed: 70s;
+  --aurora-opacity: 0.6;
+
+  --shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Acento + aurora del MODO PASIVO (frío, lento) ──
+   :root[...] para ganar (por orden de import) sobre el swap viejo de styles.css. ── */
+:root[data-mode="passive"] {
+  --accent: #43D6E6;
+  --accent-2: #5B8CFF;
+  --accent-soft: rgba(67, 214, 230, 0.16);
+  --accent-glow: rgba(67, 214, 230, 0.45);
+  --aurora-1: rgba(67, 214, 230, 0.30);
+  --aurora-2: rgba(91, 140, 255, 0.26);
+  --aurora-3: rgba(40, 120, 200, 0.18);
+  --aurora-speed: 70s;
+  --aurora-opacity: 0.55;
+}
+
+/* ── Acento + aurora del MODO HUNTER / ACTIVO (violeta/magenta, cálido, más vivo) ── */
+:root[data-mode="active"] {
+  --accent: #B770FF;
+  --accent-2: #FF5DA8;
+  --accent-soft: rgba(183, 112, 255, 0.18);
+  --accent-glow: rgba(183, 112, 255, 0.50);
+  --aurora-1: rgba(183, 112, 255, 0.34);
+  --aurora-2: rgba(255, 93, 168, 0.30);
+  --aurora-3: rgba(120, 60, 220, 0.24);
+  --aurora-speed: 48s;
+  --aurora-opacity: 0.7;
+}
+
+/* Transición SUAVE del acento/aurora al cambiar de modo */
+[data-mode] {
+  transition: --accent 600ms ease, --accent-2 600ms ease;
+}
+
+* { box-sizing: border-box; }
+
+body, .ac-root {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.1px;
+}
+
+/* Display font SOLO vía .ac-display (no se clobbean los h2/h3 de las páginas viejas). */
+.ac-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+code, pre, .ac-mono { font-family: var(--font-mono); }
+
+/* ════════════════════════════════════════════════════════════════════
+   AURORA — una sola capa detrás de todo
+   ════════════════════════════════════════════════════════════════════ */
+.ac-aurora {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  opacity: var(--aurora-opacity);
+  transition: opacity 600ms ease;
+}
+.ac-aurora::before, .ac-aurora::after, .ac-aurora > i {
+  content: ""; position: absolute; border-radius: 50%;
+  filter: blur(90px);
+}
+.ac-aurora::before { width: 60vw; height: 60vw; left: -10vw; top: -15vw; background: var(--aurora-1); }
+.ac-aurora::after  { width: 55vw; height: 55vw; right: -12vw; top: 5vw;   background: var(--aurora-2); }
+.ac-aurora > i     { width: 50vw; height: 50vw; left: 25vw; bottom: -20vw; background: var(--aurora-3); }
+
+/* Deriva MUY lenta y opcional: solo si el equipo NO pide reduced-motion. Estática por
+   defecto (PC limitada + render fluido); se activa con la clase .ac-aurora--drift. */
+.ac-aurora--drift::before { animation: ac-drift-a var(--aurora-speed) ease-in-out infinite alternate; will-change: transform; }
+.ac-aurora--drift::after  { animation: ac-drift-b var(--aurora-speed) ease-in-out infinite alternate; will-change: transform; }
+.ac-aurora--drift > i     { animation: ac-drift-c calc(var(--aurora-speed) * 1.2) ease-in-out infinite alternate; will-change: transform; }
+@keyframes ac-drift-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(6vw,4vw,0) scale(1.12); } }
+@keyframes ac-drift-b { from { transform: translate3d(0,0,0) scale(1.05); } to { transform: translate3d(-5vw,6vw,0) scale(0.95); } }
+@keyframes ac-drift-c { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(4vw,-5vw,0) scale(1.1); } }
+
+/* ════════════════════════════════════════════════════════════════════
+   GLASS — superficie nivel 1 (PROHIBIDO anidar glass dentro de glass)
+   ════════════════════════════════════════════════════════════════════ */
+.ac-glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+/* brillo sutil en el borde superior */
+.ac-glass::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--glass-top-glow), transparent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  pointer-events: none;
+}
+
+/* Superficie interna SIN glass (para separar contenido sin anidar paneles) */
+.ac-inset {
+  background: var(--glass-bg-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+.ac-divider { height: 1px; background: var(--glass-border); border: 0; }
+
+/* ════════════════════════════════════════════════════════════════════
+   PRIMITIVAS UI
+   ════════════════════════════════════════════════════════════════════ */
+.ac-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-body); font-size: 12.5px; font-weight: 500;
+  padding: 5px 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border); background: transparent;
+  color: var(--text-dim); cursor: pointer;
+  transition: color .18s, border-color .18s, background .18s, transform .12s;
+}
+.ac-chip:hover { color: var(--text); border-color: var(--glass-border-strong); }
+.ac-chip[data-on="true"] {
+  color: var(--bg); background: var(--accent); border-color: transparent;
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+.ac-iconbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--radius-xs);
+  border: 1px solid var(--glass-border); background: transparent;
+  color: var(--text-dim); cursor: pointer;
+  transition: color .18s, border-color .18s, background .18s, transform .1s;
+}
+.ac-iconbtn:hover { color: var(--text); border-color: var(--glass-border-strong); background: var(--glass-bg); }
+.ac-iconbtn:active { transform: scale(0.92); }
+.ac-iconbtn[data-done="true"] { color: var(--accent); border-color: var(--accent); }
+
+.ac-btn {
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border); background: var(--glass-bg);
+  color: var(--text); cursor: pointer; transition: border-color .18s, background .18s, transform .1s;
+}
+.ac-btn:hover { border-color: var(--glass-border-strong); }
+.ac-btn:active { transform: scale(0.98); }
+.ac-btn--accent { background: var(--accent); color: var(--bg); border-color: transparent; box-shadow: 0 0 20px var(--accent-glow); }
+
+/* Navbar: hover leve glow/escala en los ítems */
+.ac-navitem { border-radius: var(--radius-sm); transition: color .2s, transform .12s; }
+.ac-navitem:hover { color: var(--text) !important; transform: translateY(-1px); }
+.ac-navitem:active { transform: translateY(0) scale(0.97); }
+
+/* El SVG de un icon-button (único hijo de un flex) no debe colapsar a width:0. */
+.ac-iconbtn svg { flex-shrink: 0; }
+/* Navegación central: si los ítems no entran hacen wrap a una 2da fila centrada
+   (no scroll, no recorte). Se oculta cualquier scrollbar por si un navegador lo fuerza. */
+.ac-nav-center { scrollbar-width: none; }
+.ac-nav-center::-webkit-scrollbar { display: none; }
+
+/* Índice master-detail (Glosario): ítems planos, sin barra lateral de acento */
+.ac-idx {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 7px 10px; border: 0; background: transparent; color: var(--text-dim);
+  border-radius: var(--radius-xs); cursor: pointer; font: inherit; font-size: 13.5px;
+  transition: background .15s, color .15s;
+}
+.ac-idx:hover { background: var(--glass-bg-2); color: var(--text); }
+.ac-idx[data-on="true"] { background: var(--accent-soft); color: var(--text); }
+/* Stepper: número en círculo (no línea/barra vertical de acento) */
+.ac-stepnum {
+  flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 600;
+  font-family: var(--font-mono); border: 1px solid var(--glass-border); color: var(--text-dim);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.ac-idx[data-on="true"] .ac-stepnum {
+  background: var(--accent); color: var(--bg); border-color: transparent;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   SHELL — área de contenido por encima de la aurora
+   ════════════════════════════════════════════════════════════════════ */
+.ac-shell { position: relative; min-height: 100vh; }
+.ac-main {
+  position: relative; z-index: 1;
+  max-width: 1280px; margin: 0 auto; padding: 22px 26px 72px;
+}
+
+/* Badge de exposición/severidad (color por nivel vía --c) */
+.ac-sevpill {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.2px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 38%, transparent);
+  background: color-mix(in srgb, var(--c) 13%, transparent); white-space: nowrap;
+}
+.ac-sevdot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+
+/* ════════════════════════════════════════════════════════════════════
+   TABLA DENSA (Objetivos / Clientes) — jerarquía por tipografía, sin cajas
+   ════════════════════════════════════════════════════════════════════ */
+.ac-table { width: 100%; border-collapse: collapse; font-family: var(--font-body); }
+.ac-table thead th {
+  text-align: left; padding: 8px 14px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-faint);
+  border-bottom: 1px solid var(--glass-border); white-space: nowrap; user-select: none;
+}
+.ac-table thead th.sortable { cursor: pointer; }
+.ac-table thead th.sortable:hover { color: var(--text-dim); }
+.ac-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--glass-border); color: var(--text-dim); vertical-align: middle; font-size: 13.5px; }
+.ac-table tbody tr { cursor: pointer; transition: background .12s; }
+.ac-table tbody tr:hover td { background: var(--glass-bg-2); }
+.ac-table tbody tr:last-child td { border-bottom: 0; }
+.ac-table .num { font-family: var(--font-mono); font-size: 13px; }
+
+/* ════════════════════════════════════════════════════════════════════
+   SELECT personalizado (dropdown glass oscuro, no el del sistema)
+   ════════════════════════════════════════════════════════════════════ */
+.ac-select-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  font-family: var(--font-body); font-size: 14px; color: var(--text); text-align: left;
+  background: var(--glass-bg-2); border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  padding: 9px 12px; cursor: pointer; transition: border-color .18s, box-shadow .18s;
+}
+.ac-select-trigger:hover { border-color: var(--glass-border-strong); }
+.ac-select-trigger:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ac-select-trigger:disabled { opacity: .5; cursor: not-allowed; }
+.ac-select-pop {
+  position: fixed; z-index: 200;   /* portaleado a <body>; top/left/width llegan inline */
+  max-height: 300px; overflow-y: auto; padding: 5px;
+  background: rgba(15, 17, 23, 0.97); border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+.ac-select-opt {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-xs);
+  font-size: 13.5px; color: var(--text-dim); cursor: pointer; transition: background .12s, color .12s;
+}
+.ac-select-opt[data-active="true"] { background: var(--glass-bg); color: var(--text); }
+.ac-select-opt[data-on="true"] { color: var(--accent); }
+
+/* Spinner utilitario (botones en estado "cargando", p.ej. Escanear). */
+@keyframes ac-spin { to { transform: rotate(360deg); } }
+.ac-spin { animation: ac-spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ac-spin { animation: none; } }
+
+/* (El mapa de negocios Leaflet se eliminó: OSM tenía mala cobertura en Paraguay. "Buscar
+   negocios" ahora es solo lista, con modos Portafolio de agencia / Hosting-IP / Sector-ciudad.) */
+
+.ac-input {
+  font-family: var(--font-body); font-size: 14px; color: var(--text);
+  background: var(--glass-bg-2); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 9px 14px; outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+.ac-input::placeholder { color: var(--text-faint); }
+.ac-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.ac-cmd {
+  font-family: var(--font-mono); font-size: 13px; color: var(--text);
+  background: rgba(0,0,0,0.30); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  white-space: pre-wrap; word-break: break-all; overflow-x: auto;
+}
+
+/* Severidad → color de barra/punto */
+.ac-sev-critical { --sev: var(--sev-critical); }
+.ac-sev-high { --sev: var(--sev-high); }
+.ac-sev-medium { --sev: var(--sev-medium); }
+.ac-sev-low { --sev: var(--sev-low); }
+.ac-sev-info { --sev: var(--sev-info); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--glass-border-strong); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ════════════════════════════════════════════════════════════════════
+   ACCESIBILIDAD / RENDIMIENTO
+   ════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .ac-aurora::before, .ac-aurora::after, .ac-aurora > i { animation: none !important; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,50 @@
+{
+  "$comment": "Manifiesto del provisionador (setup.sh). Agregar/quitar/fijar algo = editar ESTE archivo, sin tocar el script. Campos por herramienta:",
+  "$schema_doc": {
+    "name": "id interno (y nombre del binario si no se da binary_name)",
+    "type": "go_binary | go_install | apt | pip",
+    "repo": "org/repo de GitHub (go_binary)",
+    "version": "'latest' (resuelve la última release vía API de GitHub al instalar/--update) o 'x.y.z' fija",
+    "binary_name": "nombre del ejecutable que queda en bin/",
+    "apt_runtime": "(opcional) paquetes apt que la herramienta necesita EN EJECUCIÓN (ej. naabu->libpcap, gowitness->chromium)",
+    "module": "(go_install) módulo Go a 'go install', ej. github.com/tomnomnom/gf",
+    "package": "(apt) nombre del paquete apt",
+    "requirements": "(pip) archivo de requirements relativo al repo de la app",
+    "packages": "(pip) lista extra de paquetes PyPI a instalar además del requirements",
+    "version_flag": "(opcional) flag para imprimir versión; default '-version'. Solo para el sondeo best-effort: la idempotencia real usa el archivo de estado.",
+    "verify": "(opcional, go_binary) 'sha256-asset' (default: verifica contra el *checksums*.txt oficial del release) | 'sha1-body' (proyectos que no publican checksums.txt y listan SHA1 en el cuerpo del release, ej. gowitness) | 'none' (INSEGURO: descarga sin verificar; solo bajo tu propio riesgo). Default = sha256-asset (si no hay checksums.txt, el script REHÚSA instalar).",
+    "note": "(opcional) nota humana"
+  },
+
+  "prefix": "~/.local/crawler",
+
+  "app": {
+    "requirements": "requirements.txt",
+    "frontend_dir": "frontend",
+    "backend": "app.main:app",
+    "backend_host": "127.0.0.1",
+    "backend_port": 8000,
+    "frontend_port": 5173
+  },
+
+  "tools": [
+    { "name": "subfinder", "type": "go_binary", "repo": "projectdiscovery/subfinder", "version": "latest", "binary_name": "subfinder" },
+    { "name": "dnsx",      "type": "go_binary", "repo": "projectdiscovery/dnsx",      "version": "latest", "binary_name": "dnsx" },
+    { "name": "gau",       "type": "go_binary", "repo": "lc/gau",                      "version": "latest", "binary_name": "gau" },
+    { "name": "httpx",     "type": "go_binary", "repo": "projectdiscovery/httpx",     "version": "latest", "binary_name": "httpx" },
+    { "name": "naabu",     "type": "go_binary", "repo": "projectdiscovery/naabu",     "version": "latest", "binary_name": "naabu",     "apt_runtime": ["libpcap0.8"] },
+    { "name": "nuclei",    "type": "go_binary", "repo": "projectdiscovery/nuclei",    "version": "latest", "binary_name": "nuclei" },
+    { "name": "katana",    "type": "go_binary", "repo": "projectdiscovery/katana",    "version": "latest", "binary_name": "katana" },
+    { "name": "ffuf",      "type": "go_binary", "repo": "ffuf/ffuf",                  "version": "latest", "binary_name": "ffuf",      "version_flag": "-V" },
+    { "name": "gowitness", "type": "go_binary", "repo": "sensepost/gowitness",        "version": "latest", "binary_name": "gowitness", "apt_runtime": ["chromium"], "version_flag": "version", "verify": "sha1-body",
+      "note": "gowitness publica el binario CRUDO (sin .zip/.tar.gz) y NO publica un checksums.txt: solo lista SHA1 en el cuerpo del release. Por eso verify='sha1-body' (el script parsea ese SHA1 oficial y lo verifica). Su tag no lleva 'v' (ej. 3.1.1). Necesita un navegador chromium en ejecución." },
+
+    { "name": "gf", "type": "go_install", "module": "github.com/tomnomnom/gf", "version": "latest", "binary_name": "gf",
+      "note": "gf NO publica binarios precompilados en GitHub: es la única que se instala con 'go install' (necesita el toolchain de Go, que el script apt-instala on-demand SOLO para esto). Si no querés Go en la AppVM, borrá esta línea: gf es un filtro de patrones opcional." },
+
+    { "name": "nmap", "type": "apt", "package": "nmap", "binary_name": "nmap" },
+
+    { "name": "python-deps", "type": "pip", "requirements": "requirements.txt", "packages": ["graphql-cop", "clairvoyance"],
+      "note": "Crea/actualiza el venv en prefix/venv con las deps de la app + las tools Python del modo activo (graphql-cop, clairvoyance) directo de PyPI." }
+  ]
+}

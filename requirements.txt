@@ -1,0 +1,49 @@
+# Web App de Reconocimiento Pasivo OSINT — backend
+# Stack: FastAPI (async) + SQLAlchemy async + SQLite
+# Recomendado: Python 3.11 o 3.12
+
+# --- API & Servidor ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+watchfiles>=0.21         # Recarga automática en desarrollo
+python-multipart>=0.0.9  # Soporte para carga de formularios/archivos
+
+# --- HTTP y Consultas Externas ---
+httpx[http2]>=0.27       # Cliente HTTP asíncrono para collectors
+tenacity>=8.3            # Reintentos robustos con backoff
+
+# --- DNS y Análisis SPF/DMARC ---
+dnspython>=2.6           # Resolución asíncrona de registros DNS e IP Intel
+
+# --- Parseo de Contenidos HTML ---
+beautifulsoup4>=4.12     # Raspado de sitemaps y html de tecnologías
+lxml>=5.2                # Parser ultrarápido para BeautifulSoup
+
+# --- Huella de favicon (pivote estilo Shodan) ---
+mmh3>=4.1                # Hash MurmurHash3 del favicon para el pivote de infraestructura
+
+# --- Reportes PDF (server-side, sin dependencias nativas) ---
+reportlab>=4.0           # Genera el teaser y el informe completo en PDF descargable
+
+# --- Base de Datos & ORM ---
+sqlalchemy>=2.0          # ORM asíncrono
+aiosqlite>=0.20          # Driver SQLite asíncrono
+greenlet>=3.0            # Requerido por SQLAlchemy para correr en modo asíncrono
+
+# --- Configuración & Entorno ---
+pydantic>=2.7            # Validación de datos y esquemas
+pydantic-settings>=2.3   # Configuración basada en variables de entorno
+python-dotenv>=1.0       # Carga de archivo .env
+
+# --- Herramientas de Consola & Utilidades ---
+typer>=0.12              # CLI interactivo
+rich>=13.7               # Formateo visual e informes en consola
+
+# --- Social OSINT (Modo Tipo B) ---
+# Necesarios para target_type="social" (búsqueda de username / email).
+# NOTA: traen dependencias pesadas y transitivas (aiohttp, trio, flask, ipython,
+# reportlab, pyvis, socid-extractor, curl-cffi…) y maigret fija networkx<3.
+# Los collectors se auto-desactivan (is_available) si no están instalados, así que
+# se pueden omitir en un despliegue que solo use el modo dominio (Tipo A).
+maigret>=0.6.1           # Búsqueda de username en 3000+ sitios
+holehe>=1.61             # Enumeración de email en 120+ plataformas

@@ -1,0 +1,41 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+
+# Data & secrets (only the backend's root data/; NOT frontend/src/data/)
+/data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+*.npy
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+
+# Cookies / scraping tokens
+*cookies*.json
+buddy-tokens.json
+
+# Tooling / logs / editor
+.claude/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated reports (output, not source)
+reports/
+
+# Downloaded portable tools (binaries — not repo source)
+tools/
